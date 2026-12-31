@@ -16,7 +16,7 @@ defaults:
 jobs:
   calidad:
     name: 1. Análisis estático
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Obtener el código
         uses: actions/checkout@v7
@@ -37,7 +37,7 @@ jobs:
   pruebas:
     name: 2. Pruebas y cobertura
     needs: calidad
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -76,7 +76,7 @@ jobs:
   despliegue:
     name: 3. Imagen, despliegue de demostración y verificación
     needs: pruebas
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -128,7 +128,7 @@ jobs:
     name: 4. Entrega de imágenes
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: despliegue
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: demostracion # en GitHub se puede exigir la aprobación de una persona
     permissions:
       contents: read
