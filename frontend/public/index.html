@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IncidentFlow</title>
+  <link rel="icon" href="/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <div id="aviso" role="status" aria-live="polite"></div>
+
+  <main id="acceso" class="acceso" hidden>
+    <section class="acceso-panel">
+      <h1>IncidentFlow</h1>
+      <p>Registre, asigne y dé seguimiento a las incidencias de TechSolutions.</p>
+      <form id="form-ingreso" novalidate>
+        <h2>Iniciar sesión</h2>
+        <label>Correo <input name="correo" type="email" autocomplete="username" required></label>
+        <label>Contraseña <input name="clave" type="password" autocomplete="current-password" required></label>
+        <p class="error" role="alert"></p>
+        <button class="principal">Iniciar sesión</button>
+        <button type="button" class="enlace" data-mostrar="form-registro">Crear una cuenta</button>
+      </form>
+      <form id="form-registro" novalidate hidden>
+        <h2>Crear cuenta</h2>
+        <label>Nombre <input name="nombre" maxlength="80" autocomplete="name" required></label>
+        <label>Correo <input name="correo" type="email" autocomplete="username" required></label>
+        <label>Contraseña <input name="clave" type="password" minlength="8" autocomplete="new-password" aria-describedby="ayuda-clave" required></label>
+        <small id="ayuda-clave">Mínimo 8 caracteres.</small>
+        <p class="error" role="alert"></p>
+        <button class="principal">Crear cuenta</button>
+        <button type="button" class="enlace" data-mostrar="form-ingreso">Ya tengo una cuenta</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="app" hidden>
+    <header class="barra">
+      <strong class="marca">IncidentFlow</strong>
+      <nav aria-label="Principal">
+        <button data-vista="lista" aria-current="page">Incidencias</button>
+        <button data-vista="panel">Indicadores</button>
+        <button data-vista="monitoreo" id="nav-monitoreo" hidden>Monitoreo</button>
+      </nav>
+      <div class="sesion"><span id="quien"></span><button id="salir">Cerrar sesión</button></div>
+    </header>
+
+    <main>
+      <section id="vista-lista">
+        <div class="cabecera">
+          <h1>Incidencias</h1>
+          <button class="principal" id="nueva">Registrar incidencia</button>
+        </div>
+        <form id="filtros" class="filtros">
+          <label>Buscar <input name="texto" type="search" placeholder="Título o descripción"></label>
+          <label>Estado <select name="estado"><option value="">Todos</option></select></label>
+          <label>Prioridad <select name="prioridad"><option value="">Todas</option></select></label>
+          <label>Responsable <select name="responsable"><option value="">Todos</option><option value="sin_asignar">Sin asignar</option></select></label>
+          <button type="reset" class="enlace">Limpiar filtros</button>
+        </form>
+        <div class="tabla-marco">
+          <table>
+            <thead><tr><th>N.º</th><th>Título</th><th>Prioridad</th><th>Estado</th><th>Responsable</th><th>Registro</th></tr></thead>
+            <tbody id="filas"></tbody>
+          </table>
+          <p id="vacio" hidden>No hay incidencias con estos filtros.</p>
+        </div>
+        <div class="paginas"><span id="conteo"></span><button id="anterior">Anterior</button><button id="siguiente">Siguiente</button></div>
+      </section>
+
+      <section id="vista-panel" hidden>
+        <h1>Indicadores</h1>
+        <dl id="cifras" class="cifras"></dl>
+        <div class="graficos" id="graficos"></div>
+      </section>
+
+      <section id="vista-monitoreo" hidden>
+        <div class="cabecera"><h1>Monitoreo</h1><button id="refrescar">Actualizar</button></div>
+        <dl id="cifras-monitoreo" class="cifras"></dl>
+        <div class="graficos" id="graficos-monitoreo"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dialogo-nueva" aria-labelledby="titulo-nueva">
+    <form id="form-nueva" novalidate>
+      <h2 id="titulo-nueva">Registrar incidencia</h2>
+      <label>Título <input name="titulo" maxlength="120" required></label>
+      <label>Descripción <textarea name="descripcion" rows="4" maxlength="4000"></textarea></label>
+      <div class="dos">
+        <label>Prioridad <select name="prioridad"></select></label>
+        <label>Fecha de registro <input name="fecha_registro" type="date" required></label>
+      </div>
+      <label>Responsable <select name="responsable_id"><option value="">Sin asignar</option></select></label>
+      <p class="error" role="alert"></p>
+      <div class="acciones"><button type="button" data-cerrar>Cancelar</button><button class="principal">Registrar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-detalle" aria-labelledby="d-titulo">
+    <div class="cabecera"><h2 id="d-titulo"></h2><button type="button" data-cerrar>Cerrar ventana</button></div>
+    <p id="d-resumen"></p>
+    <form id="form-detalle" novalidate>
+      <fieldset id="d-campos">
+        <label>Título <input name="titulo" maxlength="120" required></label>
+        <label>Descripción <textarea name="descripcion" rows="3" maxlength="4000"></textarea></label>
+        <div class="dos">
+          <label>Prioridad <select name="prioridad"></select></label>
+          <label>Responsable <select name="responsable_id"><option value="">Sin asignar</option></select></label>
+        </div>
+        <button class="principal">Guardar cambios</button>
+      </fieldset>
+      <p class="error" role="alert"></p>
+    </form>
+    <div id="d-estados" class="acciones izquierda"></div>
+    <h3>Historial de cambios</h3>
+    <ol id="d-historial"></ol>
+  </dialog>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
