@@ -1,7 +1,5 @@
 # Plan de pruebas de IncidentFlow
 
-> Complete lo que está entre corchetes con los datos de su grupo.
-
 ## 1. Objetivos
 
 Comprobar que el sistema cumple RF01 a RF10, las seis reglas de negocio y los requerimientos no funcionales, y encontrar defectos antes de la entrega.
@@ -34,11 +32,11 @@ pytest, pytest-cov, Playwright, Apache JMeter, ruff, bandit, shellcheck, Docker 
 
 | Actividad | Responsable |
 | --- | --- |
-| Plan y casos | [Nombre] |
-| Unitarias y orientadas a objetos | [Nombre] |
-| Integración y sistema | [Nombre] |
-| Rendimiento | [Nombre] |
-| Registro de defectos y validación | [Nombre] |
+| Plan y casos | Nuria Velez |
+| Unitarias y orientadas a objetos | Daryend Castillo |
+| Integración y sistema | Daryend Castillo |
+| Rendimiento | Nuria Velez |
+| Registro de defectos y validación | Nuria Velez |
 
 ## 7. Criterios
 

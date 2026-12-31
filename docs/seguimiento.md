@@ -1,10 +1,3 @@
 # Seguimiento del trabajo
 
-Escriba aquí una entrada por reunión real, el mismo día.
-
-## [Fecha], sprint [n]
-
-- **Asistentes:**
-- **Hecho desde la última reunión:**
-- **Siguiente trabajo y responsable:**
-- **Impedimentos y cómo se resolvieron:**
+No se elaboraron actas de reuniones. La coordinación quedó registrada en los issues, en los pull requests y en el [tablero del proyecto](https://github.com/users/Nuria1958/projects/1).
