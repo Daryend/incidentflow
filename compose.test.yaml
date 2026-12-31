@@ -1,0 +1,37 @@
+# Pruebas: base en memoria que se descarta al terminar y contenedor con pytest.
+services:
+  db:
+    volumes: !override []
+    tmpfs:
+      - /var/lib/postgresql/data
+    restart: "no"
+
+  backend:
+    restart: "no"
+
+  frontend:
+    restart: "no"
+
+  pruebas:
+    build:
+      context: ./backend
+      target: pruebas
+    image: incidentflow-pruebas:local
+    profiles: [pruebas]
+    user: "${UID_LOCAL:-1000}:${GID_LOCAL:-1000}"
+    environment:
+      HOME: /tmp
+      DATABASE_URL_PRUEBAS: postgresql+psycopg://${POSTGRES_USER:-incidentflow}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-incidentflow}
+      URL_SISTEMA: http://frontend
+      ADMIN_CORREO: ${ADMIN_CORREO}
+      ADMIN_CLAVE: ${ADMIN_CLAVE}
+      COVERAGE_FILE: /tmp/.coverage
+    volumes:
+      - ./backend:/proyecto/backend:ro
+      - ./frontend:/proyecto/frontend:ro
+      - ./tests:/proyecto/tests:ro
+      - ./pyproject.toml:/proyecto/pyproject.toml:ro
+      - ./reportes:/proyecto/reportes
+    depends_on:
+      frontend: { condition: service_healthy }
+    networks: [datos, web]

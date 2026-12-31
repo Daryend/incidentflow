@@ -1,0 +1,65 @@
+# Versión final (producción o demostración). Los otros ambientes la amplían:
+#   desarrollo: -f compose.yaml -f compose.dev.yaml
+#   pruebas:    -f compose.yaml -f compose.test.yaml
+name: ${COMPOSE_PROJECT_NAME:-incidentflow}
+
+x-registro: &registro
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    image: postgres:16-alpine
+    <<: *registro
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-incidentflow}
+      POSTGRES_USER: ${POSTGRES_USER:-incidentflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecute scripts/setup.sh para generar el archivo .env}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    networks: [datos]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      target: produccion
+    image: ${IMAGEN_BACKEND:-incidentflow-backend}:${APP_VERSION:-1.0.0}
+    <<: *registro
+    environment:
+      APP_AMBIENTE: ${APP_AMBIENTE:-produccion}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-incidentflow}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-incidentflow}
+      ADMIN_CORREO: ${ADMIN_CORREO:?Defina ADMIN_CORREO en el archivo .env}
+      ADMIN_CLAVE: ${ADMIN_CLAVE:?Defina ADMIN_CLAVE en el archivo .env}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [datos, web]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: ${IMAGEN_FRONTEND:-incidentflow-frontend}:${APP_VERSION:-1.0.0}
+    <<: *registro
+    ports:
+      - "${PUERTO_WEB:-8080}:80"
+    depends_on:
+      backend: { condition: service_healthy }
+    networks: [web]
+    restart: unless-stopped
+
+networks:
+  datos:
+    internal: true # la base de datos no tiene salida ni entrada desde fuera
+  web:
+
+volumes:
+  datos:
